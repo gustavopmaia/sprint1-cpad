@@ -1,6 +1,6 @@
 # Cultiva
 
-Monitoramento de vegetação em rodovias — da detecção à execução da manutenção.
+App mobile para equipes de manutenção de campo da Motiva. Permite visualizar ordens de serviço de roçagem em rodovias, navegar até o trecho e registrar a conclusão.
 
 ---
 
@@ -19,56 +19,134 @@ Turma: 2CCPO — FIAP
 
 ## Problema
 
-A Motiva gerencia milhares de quilômetros de rodovias no estado de São Paulo. Manter a vegetação dentro dos limites exigidos pela ARTESP e ANTT é obrigação contratual — altura de grama acima do permitido gera multa. O problema é escala: a inspeção hoje é manual, lenta e não cobre tudo. Uma equipe de fiscalização não consegue vistoriar a malha inteira com frequência suficiente para evitar irregularidades.
-
-Quando um trecho é identificado como problemático, a comunicação com as equipes de campo ainda é feita via WhatsApp. Não tem localização precisa, não tem confirmação de execução, não tem histórico. O supervisor manda uma mensagem, a equipe vai mais ou menos no trecho certo, e ninguém sabe ao certo se o serviço foi feito ou quando.
-
----
-
-## Escopo
-
-O Cultiva tem três fontes de dados para detecção de vegetação fora do padrão: sensores IoT instalados em postes, câmeras em viaturas de patrulha e imagens do satélite Sentinel-2. A partir dessas leituras, o sistema gera ordens de serviço automaticamente quando um segmento precisa de corte.
-
-O foco deste sprint é o **app mobile para equipes de campo** — o lado da execução. É o que os operadores de manutenção usam no dia a dia para receber ordens de serviço, navegar até o trecho correto e confirmar a conclusão com foto.
-
----
-
-## Persona
-
-**Carlos, 38 anos.** Supervisor de manutenção de campo na Motiva, responsável pelo trecho SP-021. Gerencia uma equipe de 6 pessoas. Tem Android fornecido pela empresa — aparelho médio-baixo, com sinal instável em boa parte da rodovia. Recebe as ordens de serviço hoje via WhatsApp, às vezes com print de mapa, às vezes só com texto descrevendo o km aproximado. Quando tem dúvida sobre a localização, liga pro escritório. Não tem como confirmar formalmente que o serviço foi feito além de mandar foto no grupo.
-
-O que Carlos precisa: saber exatamente onde ir, abrir a navegação com um toque, confirmar o serviço feito com foto e seguir em frente. Sem treinamento longo, sem interface complicada.
+A Motiva gerencia centenas de quilômetros de rodovias em São Paulo e é obrigada contratualmente a manter a vegetação dentro dos limites da ARTESP e ANTT. Hoje, quando um trecho precisa de roçagem, a ordem chega por WhatsApp: sem localização precisa, sem confirmação de execução, sem histórico. O supervisor manda uma mensagem, a equipe vai mais ou menos no km certo, e ninguém sabe ao certo se o serviço foi feito ou quando.
 
 ---
 
 ## Solução
 
-App mobile para equipes de campo da Motiva com as seguintes funcionalidades principais:
+O Cultiva centraliza as ordens de serviço de roçagem em um app para o operador de campo. Ele abre o app, vê as ordens pendentes com prioridade e localização, navega até o trecho pelo Maps, registra a conclusão com foto e a ordem vai para o histórico. Sem grupo de WhatsApp, sem print de mapa, sem ligação pro escritório.
 
-- **Ordens de serviço geo-localizadas** — cada OS tem o segmento exato (km inicial e final), tipo de corte e urgência
-- **Navegação integrada** — abre Google Maps ou Waze direto no trecho, sem precisar copiar endereço
-- **Confirmação com foto** — o operador registra o serviço concluído com foto tirada no local
-- **Modo offline** — ações ficam em fila local e sincronizam automaticamente quando a conexão volta
-- **Notificações para urgentes** — OSs de alta prioridade chegam como push notification
+Nesta Sprint o foco é o lado da execução — o app que o operador usa em campo.
+
+---
+
+## Persona
+
+**Carlos, 38 anos.** Supervisor de manutenção de campo na Motiva, responsável pelo trecho SP-021. Gerencia uma equipe de 6 pessoas. Tem Android fornecido pela empresa, aparelho médio-baixo com sinal instável na rodovia. Recebe as ordens hoje via WhatsApp. Não tem como confirmar formalmente que o serviço foi feito.
+
+O que ele precisa: saber exatamente onde ir, abrir a navegação com um toque, confirmar com foto e seguir em frente.
 
 ---
 
 ## Stack
 
-**React Native + Expo**
-Cross-platform com uma base de código só. O Expo acelera o desenvolvimento e já tem suporte nativo a câmera, GPS e armazenamento local — exatamente o que esse app precisa.
+**React Native + Expo**, com uma base de código para Android e iOS.
 
 | Lib | Uso |
 |-----|-----|
-| React Navigation | Navegação entre telas |
-| expo-location | GPS para confirmar posição e abrir navegação |
-| expo-camera | Captura de foto como prova de conclusão |
-| AsyncStorage | Fila offline de ações pendentes |
-| axios | Comunicação com a API |
+| expo-router | Navegação baseada em arquivos (usa React Navigation internamente) |
+| @react-navigation/native | Base de navegação do expo-router |
+| react-native-safe-area-context | Respeito às safe areas do dispositivo |
+| @expo/vector-icons | Ícones (Ionicons, MaterialCommunityIcons) |
+| Context API (React) | Estado de autenticação e ordens em memória, sem biblioteca externa |
+
+---
+
+## Como instalar
+
+```bash
+git clone <repo>
+cd sprint1-cpad
+npm install
+```
+
+## Como executar
+
+```bash
+npx expo start
+```
+
+Escaneie o QR code com o Expo Go (Android/iOS) ou pressione `i` para iOS Simulator / `a` para Android Emulator.
+
+---
+
+## Sprint 2 — App funcional com mock de dados
+
+### Telas implementadas
+
+| Tela | Arquivo |
+|------|---------|
+| Login | `app/index.tsx` |
+| Criar conta | `app/cadastro.tsx` |
+| Lista de Ordens | `app/(tabs)/index.tsx` |
+| Histórico | `app/(tabs)/history.tsx` |
+| Detalhe da Ordem | `app/order/[id].tsx` |
+
+### Estrutura de pastas
+
+```
+src/
+  components/     # OrderCard, StatusBadge, PrimaryButton
+  context/        # AuthContext, OrdersContext
+  data/           # mockOrders.ts
+  theme/          # colors.ts
+  types/          # ServiceOrder e tipos do domínio
+app/
+  index.tsx       # Login
+  cadastro.tsx    # Criar conta
+  (tabs)/
+    index.tsx     # Lista de Ordens
+    history.tsx   # Histórico
+  order/
+    [id].tsx      # Detalhe da Ordem
+```
+
+### Mocks
+
+Toda a Sprint 2 roda com dados em memória, sem API real. O estado é gerenciado via Context API.
+
+**`src/data/mockOrders.ts`** contém dois arrays:
+
+**`initialOrders`** — 4 ordens abertas na rodovia SP-021:
+
+| ID | Extensão | Prioridade | Tipo de roçada | Lado |
+|----|----------|------------|----------------|------|
+| 001 | km 4–4.5 | CRÍTICO | Apenas manual | NORTE |
+| 002 | km 5–5.5 | URGENTE | Mecanizado | SUL |
+| 003 | km 6–6.5 | ALERTA | Apenas manual | NORTE |
+| 004 | km 7–7.5 | ALERTA | Mecanizado | SUL |
+
+**`initialHistory`** — 3 ordens já concluídas (status FEITO) que aparecem no Histórico desde o início.
+
+Cada ordem tem os campos: `id`, `rodovia`, `kmInicial`, `kmFinal`, `extensaoMetros`, `lado`, `tipoRocada`, `prioridade`, `status` (PENDENTE / EM_ANDAMENTO / FEITO), `observacao`, `coordenadas` (latitude e longitude mockadas), `dataLimite`, `fotoAnexada`, `iniciadoEm` e `concluidoEm`.
+
+O upload de foto é simulado: ao tocar em "Fazer upload", o campo `fotoAnexada` da ordem é marcado como `true` e a interface atualiza sem abrir câmera real. As coordenadas são mockadas mas funcionais — o botão "Abrir no Maps" abre o Google Maps nessa localização via `Linking`.
+
+### Fluxo demonstrado
+
+1. Usuário abre o app na tela de **Login**
+2. Cria uma conta em **Criar conta** (validação de e-mail, senha mínima de 6 caracteres, confirmação de senha)
+3. Faz login com as credenciais criadas
+4. Cai na **Lista de Ordens** com as 4 ordens abertas e badges de prioridade
+5. Toca em uma ordem → vai para o **Detalhe da Ordem**
+6. Clica em **Abrir no Maps** → abre o Google Maps nas coordenadas mockadas da ordem
+7. Clica em **Iniciar atendimento** → confirma no dialog → status vira EM ANDAMENTO e a área de upload aparece
+8. Clica em **Fazer upload** → foto marcada como anexada
+9. Clica em **Concluir atendimento** → confirma → ordem sai da lista de abertas
+10. A ordem aparece na aba **Histórico** com status FEITO e horário de conclusão
+
+### Validações implementadas
+
+- Cadastro: e-mail com formato válido, senha mínima de 6 caracteres, confirmação de senha, e-mail duplicado bloqueado
+- Login: credenciais validadas contra os usuários cadastrados na sessão
+- Não é possível concluir sem antes iniciar o atendimento (botão só aparece após iniciar)
+- Não é possível concluir sem foto — exibe mensagem de erro e bloqueia
 
 ---
 
 ## Links
 
-- Protótipo Figma: [PROTOTIPO FIGMA](https://www.figma.com/proto/fQ6p2iVie2uI1nyRW50ake/Cultiva?node-id=0-1&t=kjZLTczTUfGjgsY3-1)
-- Documento de requisitos completo: [REQUISITOS.md](./REQUISITOS.md)
+- Protótipo Figma: [Sprint 1](https://www.figma.com/proto/fQ6p2iVie2uI1nyRW50ake/Cultiva?node-id=0-1&t=kjZLTczTUfGjgsY3-1)
+- Vídeo de demonstração Sprint 2: `<link do vídeo>`
+- Documento de requisitos: [REQUISITOS.md](./REQUISITOS.md)
